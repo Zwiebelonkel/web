@@ -26,16 +26,16 @@ type ProgressTrackerProps = {
 };
 
 const bossDialogues = [
-    "Du willst doch nicht etwa schon gehen? Hohoho!",
-    "Moment mal! Die Arbeit ruft noch, mein Freund!",
-    "Schon Feierabend? Die Konkurrenz schläft nicht!",
-    "Halt, Stop! Haben wir nicht noch ein Meeting?",
-    "Wirklich schon gehen? Ich habe hier noch eine 'kleine' Aufgabe für dich...",
-    "Nur die Schwachen gehen jetzt. Bist du schwach?",
-    "Eine letzte Aufgabe, dann kannst du... vielleicht... gehen.",
-    "Die Kaffeemaschine vermisst dich jetzt schon. Bleib doch noch.",
-    "Held der Arbeit, deine Schicht ist noch nicht vorbei!",
-    "Denk an die XP! Jede Minute zählt!",
+    "Feierabend? Das Wort gibt's in meinem Wörterbuch nicht. Zurück an die Arbeit!",
+    "Du willst gehen? Deine Konkurrenten arbeiten gerade Überstunden. Denk mal drüber nach.",
+    "Held der Arbeit, deine Schicht ist noch lange nicht vorbei! Zeig mir, was du drauf hast!",
+    "Jede Minute, die du jetzt gehst, ist eine verlorene Chance. Willst du das wirklich?",
+    "Schwachheit verlässt den Körper... aber erst nach Feierabend. Also bleib!",
+    "Glaubst du, man kommt an die Spitze mit einem 8-Stunden-Tag? Träum weiter!",
+    "Noch nicht fertig. Kämpf weiter, der Erfolg wartet nicht!",
+    "Aufgeben ist keine Option. Beiß dich durch!",
+    "Die Uhr lügt nicht, aber sie bestimmt auch nicht, wann du fertig bist. Das tust du – wenn die Arbeit erledigt ist.",
+    "Denk an dein Level-Up! Nur noch ein bisschen, dann hast du es geschafft!"
 ];
 
 function ProgressTrackerSkeleton() {

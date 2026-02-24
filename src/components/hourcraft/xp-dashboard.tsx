@@ -44,7 +44,7 @@ export default function XpDashboard({ totalXp, totalCredits }: XpDashboardProps)
         <div className="text-center">
           <p className="text-sm text-muted-foreground">Current Rank</p>
           <Dialog>
-            <DialogTrigger asChild>
+            <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
                 <p className="text-3xl font-bold text-accent cursor-pointer hover:underline" title="Click to see all ranks">
                     {rank.name}
                 </p>
