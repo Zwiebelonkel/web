@@ -16,6 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PartyPopper } from "lucide-react";
 import RewardsShop from "@/components/hourcraft/rewards-shop";
 import SessionHistoryGraph from "@/components/hourcraft/session-history-graph";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 export type SessionData = {
   startTime: Date;
@@ -43,12 +44,7 @@ export default function Home() {
   const [sessionHistory, setSessionHistory] = useState<CompletedSession[]>([]);
   const { toast } = useToast();
 
-  const cardIds = ["session", "graph", "xp", "boosts", "rewards"];
-  const [stackOrder, setStackOrder] = useState(cardIds);
-
-  const bringToFront = (id: string) => {
-    setStackOrder([...stackOrder.filter(i => i !== id), id]);
-  };
+  const [activeDialog, setActiveDialog] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -152,7 +148,6 @@ export default function Home() {
         title: "Session Started!",
         description: "Time to get productive. You got this!",
     });
-    bringToFront('session');
   }, [toast]);
 
   const handleEndSession = useCallback(() => {
@@ -201,18 +196,51 @@ export default function Home() {
     setTotalCredits(prev => Math.max(0, prev - amount));
   }, []);
 
-
-  const getCardStyle = (id: string) => {
-    const isFocused = stackOrder.at(-1) === id;
-    return {
-      transform: isFocused ? 'scale(1.03)' : 'scale(1)',
-      zIndex: stackOrder.indexOf(id),
-    };
-  };
-
-  const getCardClassName = (id: string) => {
-    const isFocused = stackOrder.at(-1) === id;
-    return `relative transition-all duration-300 ${isFocused ? 'shadow-glow-accent rounded-lg' : ''}`;
+  const renderDialogContent = () => {
+    switch (activeDialog) {
+      case "session":
+        return !session ? (
+          <SessionLogger form={form} onSubmit={(values) => {
+            handleStartSession(values);
+            setActiveDialog(null);
+          }} />
+        ) : (
+          <ProgressTracker
+            session={session}
+            currentTime={currentTime}
+            onEndSession={() => {
+              handleEndSession();
+              setActiveDialog(null);
+            }}
+          />
+        );
+      case "graph":
+        return <SessionHistoryGraph history={sessionHistory} />;
+      case "xp":
+        return <XpDashboard totalXp={totalXp} totalCredits={totalCredits} />;
+      case "boosts":
+        return (
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center gap-4">
+                <div className="bg-accent/20 text-accent p-3 rounded-full">
+                  <PartyPopper className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold">XP-Boosts</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Verdiene Bonus-XP für Überstunden (1.5x) und Wochenendarbeit (2x)!
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        );
+      case "rewards":
+        return <RewardsShop totalCredits={totalCredits} onSpendCredits={handleSpendCredits} />;
+      default:
+        return null;
+    }
   };
 
   return (
@@ -239,9 +267,8 @@ export default function Home() {
         <div className="w-full max-w-6xl">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr]">
             <div
-              className={`${getCardClassName('session')} lg:col-span-2`}
-              style={getCardStyle('session')}
-              onClick={() => bringToFront('session')}
+              className="lg:col-span-2 cursor-pointer transition-transform hover:scale-[1.02]"
+              onClick={() => setActiveDialog("session")}
             >
               {!session ? (
                 <SessionLogger form={form} onSubmit={handleStartSession} />
@@ -255,25 +282,22 @@ export default function Home() {
             </div>
             
             <div 
-              className={`${getCardClassName('graph')} lg:col-span-2 lg:row-start-2`}
-              style={getCardStyle('graph')}
-              onClick={() => bringToFront('graph')}
+              className="lg:col-span-2 lg:row-start-2 cursor-pointer transition-transform hover:scale-[1.02]"
+              onClick={() => setActiveDialog("graph")}
             >
               <SessionHistoryGraph history={sessionHistory} />
             </div>
 
             <div 
-              className={`${getCardClassName('xp')} lg:col-start-3 lg:row-start-1`}
-              style={getCardStyle('xp')}
-              onClick={() => bringToFront('xp')}
+              className="lg:col-start-3 lg:row-start-1 cursor-pointer transition-transform hover:scale-[1.02]"
+              onClick={() => setActiveDialog("xp")}
             >
               <XpDashboard totalXp={totalXp} totalCredits={totalCredits} />
             </div>
             
             <div 
-              className={`${getCardClassName('boosts')} lg:col-start-3 lg:row-start-2`}
-              style={getCardStyle('boosts')}
-              onClick={() => bringToFront('boosts')}
+              className="lg:col-start-3 lg:row-start-2 cursor-pointer transition-transform hover:scale-[1.02]"
+              onClick={() => setActiveDialog("boosts")}
             >
               <Card>
                 <CardContent className="p-6">
@@ -293,15 +317,20 @@ export default function Home() {
             </div>
             
             <div 
-              className={`${getCardClassName('rewards')} lg:col-start-3 lg:row-start-3`}
-              style={getCardStyle('rewards')}
-              onClick={() => bringToFront('rewards')}
+              className="lg:col-start-3 lg:row-start-3 cursor-pointer transition-transform hover:scale-[1.02]"
+              onClick={() => setActiveDialog("rewards")}
             >
               <RewardsShop totalCredits={totalCredits} onSpendCredits={handleSpendCredits} />
             </div>
           </div>
         </div>
       </main>
+
+      <Dialog open={!!activeDialog} onOpenChange={(isOpen) => !isOpen && setActiveDialog(null)}>
+        <DialogContent className="max-w-[90vw] sm:max-w-2xl md:max-w-3xl">
+          {renderDialogContent()}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -6,14 +6,16 @@ export const LEVEL_BASE_XP = 500;
 export const LEVEL_EXPONENT = 1.5;
 
 export const RANKS = [
-    { level: 0, name: "Teilzeit" },
-    { level: 5, name: "Azubi" },
-    { level: 7, name: "9-to-5" },
-    { level: 10, name: "Workaholic" },
-    { level: 15, name: "Productivity Pro" },
-    { level: 20, name: "Überflieger" },
-    { level: 25, name: "Grind Master" },
-    { level: 30, name: "Chef der Zeit" },
+    { level: 0, name: "Arbeitsloser" },
+    { level: 1, name: "Praktikant" },
+    { level: 5, name: "Teilzeit" },
+    { level: 8, name: "Azubi" },
+    { level: 12, name: "9-to-5" },
+    { level: 17, name: "Workaholic" },
+    { level: 22, name: "Productivity Pro" },
+    { level: 28, name: "Überflieger" },
+    { level: 35, name: "Grind Master" },
+    { level: 45, name: "Chef der Zeit" },
 ];
 
 /**
@@ -92,12 +94,19 @@ export function calculateLevelDetails(totalXp: number): {
 
   const getXpForLevel = (level: number) => {
     if (level === 0) return 0;
+    // For level 1, we want a defined XP target, not 0
+    if (level === 1) return LEVEL_BASE_XP;
     return LEVEL_BASE_XP * Math.pow(level, LEVEL_EXPONENT);
   }
 
   let level = 0;
-  while(getXpForLevel(level + 1) <= totalXp) {
-    level++;
+  // This logic is tricky. Let's find the level by checking ranges.
+  // getXpForLevel(level) is the XP needed to *reach* that level.
+  // So totalXp must be >= getXpForLevel(level)
+  let totalXpForNextLevel = getXpForLevel(1);
+  while (totalXp >= totalXpForNextLevel) {
+      level++;
+      totalXpForNextLevel = getXpForLevel(level + 1);
   }
 
   const currentLevelXp = getXpForLevel(level);
