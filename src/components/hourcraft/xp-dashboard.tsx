@@ -8,7 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { calculateLevelDetails } from "@/lib/xp";
+import { calculateLevelDetails, getRank } from "@/lib/xp";
 import { Trophy } from "lucide-react";
 
 type XpDashboardProps = {
@@ -18,6 +18,7 @@ type XpDashboardProps = {
 export default function XpDashboard({ totalXp }: XpDashboardProps) {
   const { level, progress, xpForNextLevel, currentLevelXp } =
     calculateLevelDetails(totalXp);
+  const rank = getRank(level);
   const xpRemaining = xpForNextLevel - totalXp;
 
   return (
@@ -31,8 +32,9 @@ export default function XpDashboard({ totalXp }: XpDashboardProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="text-center">
-            <p className="text-sm text-muted-foreground">Current Level</p>
-            <p className="text-5xl font-bold text-accent">{level}</p>
+            <p className="text-sm text-muted-foreground">Current Rank</p>
+            <p className="text-3xl font-bold text-accent">{rank.name}</p>
+            <p className="mt-1 text-sm text-muted-foreground">Level {level}</p>
         </div>
         
         <div>

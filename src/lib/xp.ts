@@ -4,6 +4,32 @@ export const WEEKEND_MULTIPLIER = 2;
 export const LEVEL_BASE_XP = 500;
 export const LEVEL_EXPONENT = 1.5;
 
+export const RANKS = [
+    { level: 0, name: "Teilzeit" },
+    { level: 5, name: "Azubi" },
+    { level: 7, name: "9-to-5" },
+    { level: 10, name: "Workaholic" },
+    { level: 15, name: "Productivity Pro" },
+    { level: 20, name: "Überflieger" },
+    { level: 25, name: "Grind Master" },
+    { level: 30, name: "Chef der Zeit" },
+];
+
+/**
+ * Gets the rank for a given level.
+ */
+export function getRank(level: number) {
+    let currentRank = RANKS[0];
+    for (const rank of RANKS) {
+        if (level >= rank.level) {
+            currentRank = rank;
+        } else {
+            break;
+        }
+    }
+    return currentRank;
+}
+
 /**
  * Calculates the XP earned for a given work session.
  */
