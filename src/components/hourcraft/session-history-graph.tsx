@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { format } from "date-fns";
 import {
   Card,
@@ -79,7 +79,7 @@ export default function SessionHistoryGraph({ history }: SessionHistoryGraphProp
                 color: "hsl(var(--chart-4))",
             }
         }} className="h-60 w-full">
-          <BarChart accessibilityLayer data={chartData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
+          <LineChart accessibilityLayer data={chartData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
             <CartesianGrid vertical={false} />
             <XAxis
               dataKey="date"
@@ -112,9 +112,9 @@ export default function SessionHistoryGraph({ history }: SessionHistoryGraphProp
                 content={<ChartTooltipContent indicator="dot" />} 
             />
             <ChartLegend content={<ChartLegendContent />} />
-            <Bar yAxisId="xp" dataKey="totalXp" fill="var(--color-totalXp)" radius={4} />
-            <Bar yAxisId="hours" dataKey="totalHours" fill="var(--color-totalHours)" radius={4} />
-          </BarChart>
+            <Line yAxisId="xp" type="monotone" dataKey="totalXp" stroke="var(--color-totalXp)" strokeWidth={2} />
+            <Line yAxisId="hours" type="monotone" dataKey="totalHours" stroke="var(--color-totalHours)" strokeWidth={2} />
+          </LineChart>
         </ChartContainer>
       </CardContent>
     </Card>
