@@ -12,9 +12,9 @@ type Reward = {
 };
 
 const rewards: Reward[] = [
-    { name: "Koffein-Trank", cost: 10, icon: Coffee },
-    { name: "Stück der Stärkung", cost: 25, icon: Pizza },
-    { name: "Schatztruhe des Zufalls", cost: 50, icon: Gift },
+    { name: "Kaffee", cost: 10, icon: Coffee },
+    { name: "Pizza", cost: 25, icon: Pizza },
+    { name: "Überraschungsbox", cost: 50, icon: Gift },
 ];
 
 type RewardsShopProps = {
@@ -29,14 +29,14 @@ export default function RewardsShop({ totalCredits, onSpendCredits }: RewardsSho
         if (totalCredits >= reward.cost) {
             onSpendCredits(reward.cost);
             toast({
-                title: "Belohnung eingefordert!",
-                description: `Du hast ${reward.cost} Credits für ${reward.name} ausgegeben. Viel Spaß!`,
+                title: "Belohnung eingelöst!",
+                description: `Du hast ${reward.cost} Credits für ${reward.name} ausgegeben.`,
             });
         } else {
             toast({
                 variant: "destructive",
                 title: "Nicht genügend Credits!",
-                description: `Du benötigst ${reward.cost - totalCredits} weitere Credits, um diese Belohnung zu erhalten.`,
+                description: `Du benötigst ${reward.cost - totalCredits} weitere Credits.`,
             });
         }
     };
@@ -44,8 +44,8 @@ export default function RewardsShop({ totalCredits, onSpendCredits }: RewardsSho
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Laden des Alchemisten</CardTitle>
-                <CardDescription>Tausche deine hart verdienten Credits gegen legendäre Belohnungen ein.</CardDescription>
+                <CardTitle>Belohnungs-Shop</CardTitle>
+                <CardDescription>Tausche deine hart verdienten Credits gegen Belohnungen ein.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 {rewards.map((reward) => (
@@ -58,13 +58,13 @@ export default function RewardsShop({ totalCredits, onSpendCredits }: RewardsSho
                             </div>
                         </div>
                         <Button onClick={() => handleClaim(reward)} disabled={totalCredits < reward.cost}>
-                            Einfordern
+                            Einlösen
                         </Button>
                     </div>
                 ))}
             </CardContent>
             <CardFooter>
-                <p className="text-sm text-muted-foreground w-full text-center">Der Alchemist braut bereits neue Tränke...</p>
+                <p className="text-sm text-muted-foreground w-full text-center">Weitere Belohnungen folgen in Kürze...</p>
             </CardFooter>
         </Card>
     );

@@ -53,7 +53,7 @@ export default function XpDashboard({ totalXp, totalCredits }: XpDashboardProps)
                 <DialogHeader>
                     <DialogTitle>Rangliste</DialogTitle>
                     <DialogDescription>
-                        Steige die Karriereleiter empor und werde zum Chef der Zeit!
+                        Alle Ränge und die benötigten Level, um sie zu erreichen.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="mt-4 space-y-2">
@@ -93,14 +93,14 @@ export default function XpDashboard({ totalXp, totalCredits }: XpDashboardProps)
                 <p className="text-sm text-muted-foreground">Total XP</p>
                 <div className="flex items-center justify-center gap-1">
                     <Sparkles className="h-5 w-5 text-accent" />
-                    <p className="text-xl font-bold text-foreground">{Math.round(totalXp).toLocaleString()}</p>
+                    <p className="animate-pop-in text-xl font-bold text-foreground" key={`xp-${totalXp}`}>{Math.round(totalXp).toLocaleString()}</p>
                 </div>
             </div>
             <div>
                 <p className="text-sm text-muted-foreground">Credits</p>
                 <div className="flex items-center justify-center gap-1">
                     <Coins className="h-5 w-5 text-accent" />
-                    <p className="text-xl font-bold text-foreground">{Math.floor(totalCredits).toLocaleString()}</p>
+                    <p className="animate-pop-in text-xl font-bold text-foreground" key={`credits-${totalCredits}`}>{Math.floor(totalCredits).toLocaleString()}</p>
                 </div>
             </div>
         </div>

@@ -197,14 +197,21 @@ export default function Home() {
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       {isClient && showConfetti && (
-        <Confetti
-          width={windowSize.width}
-          height={windowSize.height}
-          recycle={false}
-          numberOfPieces={600}
-          gravity={0.1}
-          style={{ zIndex: 1000 }}
-        />
+        <>
+          <Confetti
+            width={windowSize.width}
+            height={windowSize.height}
+            recycle={false}
+            numberOfPieces={600}
+            gravity={0.1}
+            style={{ zIndex: 1000 }}
+          />
+          <div className="pointer-events-none fixed inset-0 z-[1001] flex items-center justify-center">
+              <h1 className="animate-level-up text-8xl font-bold text-white drop-shadow-[0_5px_15px_hsl(var(--accent))]">
+                  LEVEL UP!
+              </h1>
+          </div>
+        </>
       )}
       <Header />
       <main className="flex flex-1 flex-col items-center p-4 sm:p-6 md:p-8">
