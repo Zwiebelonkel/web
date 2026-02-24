@@ -38,7 +38,7 @@ export default function Home() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
   const [session, setSession] = useState<SessionData | null>(null);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
   const [isClient, setIsClient] = useState(false);
   const [sessionHistory, setSessionHistory] = useState<CompletedSession[]>([]);
   const { toast } = useToast();
@@ -55,6 +55,8 @@ export default function Home() {
 
   useEffect(() => {
     setIsClient(true);
+    setCurrentTime(new Date());
+
     const storedXp = localStorage.getItem("hourCraftTotalXp");
     if (storedXp) {
       const xp = Number(storedXp);
@@ -75,6 +77,14 @@ export default function Home() {
         localStorage.removeItem("hourCraftSessionHistory");
       }
     }
+    
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => {
+      clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
@@ -102,13 +112,6 @@ export default function Home() {
       localStorage.setItem("hourCraftSessionHistory", JSON.stringify(sessionHistory));
     }
   }, [totalXp, totalCredits, sessionHistory, isClient]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
 
   const parseTimeToDate = (timeString: string): Date => {
     const [hours, minutes] = timeString.split(":").map(Number);

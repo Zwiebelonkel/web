@@ -21,7 +21,7 @@ import { BossAvatar } from "@/components/icons";
 
 type ProgressTrackerProps = {
   session: SessionData;
-  currentTime: Date;
+  currentTime: Date | null;
   onEndSession: () => void;
 };
 
@@ -32,6 +32,33 @@ const bossDialogues = [
     "Halt, Stop! Haben wir nicht noch ein Meeting?",
     "Wirklich schon gehen? Ich habe hier noch eine 'kleine' Aufgabe für dich...",
 ];
+
+function ProgressTrackerSkeleton() {
+  return (
+    <Card className="h-full">
+      <CardHeader>
+        <CardTitle>Session in Progress</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="animate-pulse flex flex-col gap-6">
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <div className="h-4 bg-muted rounded w-1/4"></div>
+              <div className="h-4 bg-muted rounded w-1/6"></div>
+            </div>
+            <div className="h-3 bg-muted rounded-full w-full"></div>
+          </div>
+          <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3">
+            <div className="rounded-lg bg-primary/10 p-4 h-[76px]"></div>
+            <div className="rounded-lg bg-primary/10 p-4 h-[76px]"></div>
+            <div className="rounded-lg bg-primary/10 p-4 h-[76px]"></div>
+          </div>
+          <div className="h-11 bg-accent/20 rounded-md w-full"></div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function ProgressTracker({
   session,
@@ -44,6 +71,10 @@ export default function ProgressTracker({
   React.useEffect(() => {
     setRandomDialogue(bossDialogues[Math.floor(Math.random() * bossDialogues.length)]);
   }, []);
+
+  if (!currentTime) {
+    return <ProgressTrackerSkeleton />;
+  }
 
   const totalDuration = plannedEndTime.getTime() - startTime.getTime();
   const elapsedMs = Math.max(0, currentTime.getTime() - startTime.getTime());
