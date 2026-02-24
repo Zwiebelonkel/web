@@ -16,7 +16,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PartyPopper } from "lucide-react";
 import RewardsShop from "@/components/hourcraft/rewards-shop";
 import SessionHistoryGraph from "@/components/hourcraft/session-history-graph";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 
 export type SessionData = {
   startTime: Date;
@@ -196,6 +196,14 @@ export default function Home() {
     setTotalCredits(prev => Math.max(0, prev - amount));
   }, []);
 
+  const dialogTitles: { [key: string]: string } = {
+    session: !session ? "Neue Sitzung starten" : "Sitzung läuft",
+    graph: "Letzte Aktivitäten",
+    xp: "XP Dashboard",
+    boosts: "XP-Boosts",
+    rewards: "Belohnungs-Shop",
+  };
+
   const renderDialogContent = () => {
     switch (activeDialog) {
       case "session":
@@ -328,6 +336,9 @@ export default function Home() {
 
       <Dialog open={!!activeDialog} onOpenChange={(isOpen) => !isOpen && setActiveDialog(null)}>
         <DialogContent className="max-w-[90vw] sm:max-w-2xl md:max-w-3xl">
+          {activeDialog && dialogTitles[activeDialog] && (
+            <DialogTitle className="sr-only">{dialogTitles[activeDialog]}</DialogTitle>
+          )}
           {renderDialogContent()}
         </DialogContent>
       </Dialog>
