@@ -15,4 +15,17 @@ export const HourCraftLogo = (props: React.SVGProps<SVGSVGElement>) => (
       <path d="M6 12L18 12" />
     </svg>
   );
+
+export const BossAvatar = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg 
+        {...props}
+        viewBox="0 0 128 128" 
+        xmlns="http://www.w3.org/2000/svg"
+    >
+        <g fill="currentColor">
+            <path d="M101.8 112.5c-2-32.9-20.9-53-47.6-53-26.7 0-45.6 20.1-47.6 53h95.2z" />
+            <circle cx="54.2" cy="35.5" r="23.5" />
+        </g>
+    </svg>
+);
   

@@ -1,10 +1,23 @@
 "use client";
 
+import * as React from "react";
 import type { SessionData } from "@/app/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { formatDistanceToNow, format } from "date-fns";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { BossAvatar } from "@/components/icons";
 
 type ProgressTrackerProps = {
   session: SessionData;
@@ -12,18 +25,29 @@ type ProgressTrackerProps = {
   onEndSession: () => void;
 };
 
+const bossDialogues = [
+    "Du willst doch nicht etwa schon gehen? Hohoho!",
+    "Moment mal! Die Arbeit ruft noch, mein Freund!",
+    "Schon Feierabend? Die Konkurrenz schläft nicht!",
+    "Halt, Stop! Haben wir nicht noch ein Meeting?",
+    "Wirklich schon gehen? Ich habe hier noch eine 'kleine' Aufgabe für dich...",
+];
+
 export default function ProgressTracker({
   session,
   currentTime,
   onEndSession,
 }: ProgressTrackerProps) {
   const { startTime, plannedEndTime } = session;
+  const [randomDialogue, setRandomDialogue] = React.useState("");
+
+  React.useEffect(() => {
+    setRandomDialogue(bossDialogues[Math.floor(Math.random() * bossDialogues.length)]);
+  }, []);
 
   const totalDuration = plannedEndTime.getTime() - startTime.getTime();
   const elapsedDuration = currentTime.getTime() - startTime.getTime();
   const progress = Math.min(100, Math.max(0, (elapsedDuration / totalDuration) * 100));
-
-  const timeRemaining = totalDuration - elapsedDuration;
 
   return (
     <Card className="h-full">
@@ -56,13 +80,36 @@ export default function ProgressTracker({
             </div>
         </div>
 
-        <Button
-          onClick={onEndSession}
-          className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
-          size="lg"
-        >
-          End Session & Claim XP
-        </Button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+              size="lg"
+            >
+              End Session & Claim XP
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <div className="flex flex-col items-center text-center">
+                <BossAvatar className="mb-4 h-24 w-24 text-foreground" />
+                <AlertDialogTitle>Dein Chef hat eine Frage...</AlertDialogTitle>
+                <AlertDialogDescription className="mt-2">
+                  "{randomDialogue}"
+                </AlertDialogDescription>
+              </div>
+            </AlertDialogHeader>
+            <AlertDialogFooter className="sm:justify-center">
+              <AlertDialogCancel>Doch nicht gehen</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={onEndSession}
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              >
+                Trotzdem gehen
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </CardContent>
     </Card>
   );
