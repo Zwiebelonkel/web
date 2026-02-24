@@ -9,6 +9,9 @@ export default {
   ],
   theme: {
     extend: {
+      boxShadow: {
+        'glow-accent': '0 0 12px 3px hsl(var(--accent))',
+      },
       fontFamily: {
         body: ['"Space Mono"', 'monospace'],
         headline: ['"Space Mono"', 'monospace'],

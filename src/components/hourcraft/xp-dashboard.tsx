@@ -77,7 +77,7 @@ export default function XpDashboard({ totalXp, totalCredits }: XpDashboardProps)
               {Math.round(xpForNextLevel - currentLevelXp).toLocaleString()} XP
             </span>
           </div>
-          <Progress value={progress} className="h-3 [&>div]:bg-accent" />
+          <Progress value={progress} className="h-3 [&>div]:bg-accent [&>div]:shadow-glow-accent" />
           <p className="mt-2 text-center text-sm text-muted-foreground">
             <span className="font-semibold text-foreground">
               {Math.round(xpRemaining).toLocaleString()}

@@ -101,7 +101,7 @@ export default function ProgressTracker({
             <span>Progress</span>
             <span>{Math.floor(progress)}%</span>
           </div>
-          <Progress value={progress} className="h-3 [&>div]:bg-accent" />
+          <Progress value={progress} className="h-3 [&>div]:bg-accent [&>div]:shadow-glow-accent" />
         </div>
 
         <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3">
