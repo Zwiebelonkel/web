@@ -15,11 +15,20 @@ import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { PartyPopper } from "lucide-react";
 import RewardsShop from "@/components/hourcraft/rewards-shop";
+import SessionHistoryGraph from "@/components/hourcraft/session-history-graph";
 
 export type SessionData = {
   startTime: Date;
   plannedEndTime: Date;
   breakDurationMs: number;
+};
+
+export type CompletedSession = {
+  id: string;
+  endTime: string; // ISO string
+  xpEarned: number;
+  creditsEarned: number;
+  workedHours: number;
 };
 
 export default function Home() {
@@ -31,6 +40,7 @@ export default function Home() {
   const [session, setSession] = useState<SessionData | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isClient, setIsClient] = useState(false);
+  const [sessionHistory, setSessionHistory] = useState<CompletedSession[]>([]);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -56,6 +66,15 @@ export default function Home() {
     if (storedCredits) {
       setTotalCredits(Number(storedCredits));
     }
+    const storedHistory = localStorage.getItem("hourCraftSessionHistory");
+    if (storedHistory) {
+      try {
+        setSessionHistory(JSON.parse(storedHistory));
+      } catch (e) {
+        console.error("Failed to parse session history", e);
+        localStorage.removeItem("hourCraftSessionHistory");
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -80,8 +99,9 @@ export default function Home() {
     if (isClient) {
       localStorage.setItem("hourCraftTotalXp", String(totalXp));
       localStorage.setItem("hourCraftTotalCredits", String(totalCredits));
+      localStorage.setItem("hourCraftSessionHistory", JSON.stringify(sessionHistory));
     }
-  }, [totalXp, totalCredits, isClient]);
+  }, [totalXp, totalCredits, sessionHistory, isClient]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -128,12 +148,21 @@ export default function Home() {
     if (!session) return;
 
     const actualEndTime = new Date();
-    const { xpEarned, creditsEarned } = calculateXpForSession(
+    const { xpEarned, creditsEarned, workedHours } = calculateXpForSession(
       session.startTime,
       session.plannedEndTime,
       actualEndTime,
       session.breakDurationMs
     );
+
+    const newCompletedSession: CompletedSession = {
+      id: actualEndTime.toISOString(),
+      endTime: actualEndTime.toISOString(),
+      xpEarned,
+      creditsEarned,
+      workedHours,
+    };
+    setSessionHistory(prev => [...prev, newCompletedSession]);
 
     const newTotalXp = totalXp + xpEarned;
     const newTotalCredits = totalCredits + creditsEarned;
@@ -141,7 +170,7 @@ export default function Home() {
 
     if (newLevel > level) {
       setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 8000); // Confetti for 8 seconds
+      setTimeout(() => setShowConfetti(false), 8000);
       setLevel(newLevel);
     }
 
@@ -178,7 +207,7 @@ export default function Home() {
       <main className="flex flex-1 flex-col items-center p-4 sm:p-6 md:p-8">
         <div className="w-full max-w-6xl">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-2 flex flex-col gap-8">
               {!session ? (
                 <SessionLogger form={form} onSubmit={handleStartSession} />
               ) : (
@@ -188,6 +217,7 @@ export default function Home() {
                   onEndSession={handleEndSession}
                 />
               )}
+              <SessionHistoryGraph history={sessionHistory} />
             </div>
             <div className="flex flex-col gap-8">
               <XpDashboard totalXp={totalXp} totalCredits={totalCredits} />

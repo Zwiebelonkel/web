@@ -5,7 +5,7 @@ import type { SessionData } from "@/app/page";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { formatDistanceToNow, format } from "date-fns";
+import { format } from "date-fns";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,8 +46,18 @@ export default function ProgressTracker({
   }, []);
 
   const totalDuration = plannedEndTime.getTime() - startTime.getTime();
-  const elapsedDuration = currentTime.getTime() - startTime.getTime();
-  const progress = Math.min(100, Math.max(0, (elapsedDuration / totalDuration) * 100));
+  const elapsedMs = Math.max(0, currentTime.getTime() - startTime.getTime());
+  const progress = Math.min(100, Math.max(0, (elapsedMs / totalDuration) * 100));
+
+  const hours = Math.floor(elapsedMs / (1000 * 60 * 60));
+  const minutes = Math.floor((elapsedMs % (1000 * 60 * 60)) / (1000 * 60));
+  const seconds = Math.floor((elapsedMs % (1000 * 60)) / 1000);
+
+  const formattedElapsedTime = [
+      String(hours).padStart(2, '0'),
+      String(minutes).padStart(2, '0'),
+      String(seconds).padStart(2, '0')
+  ].join(':');
 
   return (
     <Card className="h-full">
@@ -70,8 +80,8 @@ export default function ProgressTracker({
             </div>
             <div className="rounded-lg bg-primary/80 p-4">
                 <p className="text-sm text-muted-foreground">Time Elapsed</p>
-                <p className="text-lg font-semibold text-primary-foreground">
-                    {formatDistanceToNow(startTime, { addSuffix: false })}
+                <p className="text-lg font-semibold text-primary-foreground tabular-nums">
+                    {formattedElapsedTime}
                 </p>
             </div>
             <div className="rounded-lg bg-primary/80 p-4">
