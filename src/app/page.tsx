@@ -1,3 +1,157 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+import Header from "@/components/hourcraft/header";
+import XpDashboard from "@/components/hourcraft/xp-dashboard";
+import SessionLogger, { formSchema } from "@/components/hourcraft/session-logger";
+import ProgressTracker from "@/components/hourcraft/progress-tracker";
+import { calculateXpForSession } from "@/lib/xp";
+import { useToast } from "@/hooks/use-toast";
+import { Card, CardContent } from "@/components/ui/card";
+import { PartyPopper } from "lucide-react";
+
+export type SessionData = {
+  startTime: Date;
+  plannedEndTime: Date;
+  breakDurationMs: number;
+};
+
 export default function Home() {
-  return <></>;
+  const [totalXp, setTotalXp] = useState(0);
+  const [session, setSession] = useState<SessionData | null>(null);
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [isClient, setIsClient] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      arrival: "09:00",
+      departure: "17:00",
+      breakStart: "12:00",
+      breakEnd: "13:00",
+    },
+  });
+
+  useEffect(() => {
+    setIsClient(true);
+    const storedXp = localStorage.getItem("hourCraftTotalXp");
+    if (storedXp) {
+      setTotalXp(Number(storedXp));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      localStorage.setItem("hourCraftTotalXp", String(totalXp));
+    }
+  }, [totalXp, isClient]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const parseTimeToDate = (timeString: string): Date => {
+    const [hours, minutes] = timeString.split(":").map(Number);
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+    return date;
+  };
+
+  const handleStartSession = useCallback((values: z.infer<typeof formSchema>) => {
+    const arrivalTime = parseTimeToDate(values.arrival);
+    let departureTime = parseTimeToDate(values.departure);
+    const breakStartTime = parseTimeToDate(values.breakStart);
+    let breakEndTime = parseTimeToDate(values.breakEnd);
+
+    if (departureTime <= arrivalTime) {
+        departureTime.setDate(departureTime.getDate() + 1);
+    }
+    if (breakEndTime <= breakStartTime) {
+        breakEndTime.setDate(breakEndTime.getDate() + 1);
+    }
+    
+    const breakDurationMs = breakEndTime.getTime() - breakStartTime.getTime();
+
+    setSession({
+      startTime: arrivalTime,
+      plannedEndTime: departureTime,
+      breakDurationMs: breakDurationMs > 0 ? breakDurationMs : 0,
+    });
+
+    toast({
+        title: "Session Started!",
+        description: "Time to get productive. You got this!",
+    });
+  }, [toast]);
+
+  const handleEndSession = useCallback(() => {
+    if (!session) return;
+
+    const actualEndTime = new Date();
+    const { xpEarned } = calculateXpForSession(
+      session.startTime,
+      session.plannedEndTime,
+      actualEndTime,
+      session.breakDurationMs
+    );
+
+    setTotalXp((prev) => prev + xpEarned);
+    setSession(null);
+    form.reset();
+    
+    toast({
+        title: "Session Complete!",
+        description: `You earned ${Math.round(xpEarned)} XP. Great work!`,
+    });
+
+  }, [session, toast, form]);
+
+  return (
+    <div className="flex min-h-screen w-full flex-col bg-background">
+      <Header />
+      <main className="flex flex-1 flex-col items-center p-4 sm:p-6 md:p-8">
+        <div className="w-full max-w-6xl">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              {!session ? (
+                <SessionLogger form={form} onSubmit={handleStartSession} />
+              ) : (
+                <ProgressTracker
+                  session={session}
+                  currentTime={currentTime}
+                  onEndSession={handleEndSession}
+                />
+              )}
+            </div>
+            <div className="flex flex-col gap-8">
+              <XpDashboard totalXp={totalXp} />
+              <Card>
+                <CardContent className="p-6">
+                    <div className="flex items-center gap-4">
+                        <div className="bg-accent/20 text-accent p-3 rounded-full">
+                            <PartyPopper className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <h3 className="text-lg font-semibold">XP Boosters</h3>
+                            <p className="text-sm text-muted-foreground">
+                                Work on weekends for 2x XP and exceed your goal for 1.5x XP!
+                            </p>
+                        </div>
+                    </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
 }
