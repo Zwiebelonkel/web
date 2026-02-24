@@ -43,10 +43,10 @@ export default function SessionLogger({ form, onSubmit }: SessionLoggerProps) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Clock className="h-6 w-6 text-accent" />
-              Log Your Work Session
+              Starte deine nächste Quest
             </CardTitle>
             <CardDescription>
-              Define your work and break times to start tracking your progress.
+              Lege deine Arbeits- und Pausenzeiten fest, um mit dem Sammeln von XP zu beginnen.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid grid-cols-1 gap-6 sm:grid-cols-2">

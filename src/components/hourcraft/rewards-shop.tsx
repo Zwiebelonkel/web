@@ -12,9 +12,9 @@ type Reward = {
 };
 
 const rewards: Reward[] = [
-    { name: "Kaffee", cost: 10, icon: Coffee },
-    { name: "Pizzastück", cost: 25, icon: Pizza },
-    { name: "Überraschungsbox", cost: 50, icon: Gift },
+    { name: "Koffein-Trank", cost: 10, icon: Coffee },
+    { name: "Stück der Stärkung", cost: 25, icon: Pizza },
+    { name: "Schatztruhe des Zufalls", cost: 50, icon: Gift },
 ];
 
 type RewardsShopProps = {
@@ -44,8 +44,8 @@ export default function RewardsShop({ totalCredits, onSpendCredits }: RewardsSho
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Belohnungs-Shop</CardTitle>
-                <CardDescription>Gib deine hart verdienten Credits für Belohnungen aus.</CardDescription>
+                <CardTitle>Laden des Alchemisten</CardTitle>
+                <CardDescription>Tausche deine hart verdienten Credits gegen legendäre Belohnungen ein.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                 {rewards.map((reward) => (
@@ -64,7 +64,7 @@ export default function RewardsShop({ totalCredits, onSpendCredits }: RewardsSho
                 ))}
             </CardContent>
             <CardFooter>
-                <p className="text-sm text-muted-foreground w-full text-center">Weitere Belohnungen folgen in Kürze!</p>
+                <p className="text-sm text-muted-foreground w-full text-center">Der Alchemist braut bereits neue Tränke...</p>
             </CardFooter>
         </Card>
     );

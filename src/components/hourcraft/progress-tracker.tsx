@@ -31,6 +31,11 @@ const bossDialogues = [
     "Schon Feierabend? Die Konkurrenz schläft nicht!",
     "Halt, Stop! Haben wir nicht noch ein Meeting?",
     "Wirklich schon gehen? Ich habe hier noch eine 'kleine' Aufgabe für dich...",
+    "Nur die Schwachen gehen jetzt. Bist du schwach?",
+    "Eine letzte Aufgabe, dann kannst du... vielleicht... gehen.",
+    "Die Kaffeemaschine vermisst dich jetzt schon. Bleib doch noch.",
+    "Held der Arbeit, deine Schicht ist noch nicht vorbei!",
+    "Denk an die XP! Jede Minute zählt!",
 ];
 
 function ProgressTrackerSkeleton() {
