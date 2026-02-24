@@ -23,13 +23,19 @@ import { Trophy, Coins, Sparkles } from "lucide-react";
 type XpDashboardProps = {
   totalXp: number;
   totalCredits: number;
+  setActiveDialog: (dialog: string | null) => void;
 };
 
-export default function XpDashboard({ totalXp, totalCredits }: XpDashboardProps) {
+export default function XpDashboard({ totalXp, totalCredits, setActiveDialog }: XpDashboardProps) {
   const { level, progress, xpForNextLevel, currentLevelXp } =
     calculateLevelDetails(totalXp);
   const rank = getRank(level);
   const xpRemaining = xpForNextLevel - totalXp;
+
+  const handleRankClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    // This will open a nested dialog. Radix UI handles this gracefully.
+  };
 
   return (
     <Card>
@@ -44,12 +50,12 @@ export default function XpDashboard({ totalXp, totalCredits }: XpDashboardProps)
         <div className="text-center">
           <p className="text-sm text-muted-foreground">Current Rank</p>
           <Dialog>
-            <DialogTrigger asChild onClick={(e) => e.stopPropagation()}>
+            <DialogTrigger asChild onClick={handleRankClick}>
                 <p className="text-3xl font-bold text-accent cursor-pointer hover:underline" title="Click to see all ranks">
                     {rank.name}
                 </p>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px]" onClick={(e) => e.stopPropagation()}>
                 <DialogHeader>
                     <DialogTitle>Rangliste</DialogTitle>
                     <DialogDescription>

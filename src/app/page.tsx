@@ -197,7 +197,6 @@ export default function Home() {
   }, []);
 
   const dialogTitles: { [key: string]: string } = {
-    session: !session ? "Neue Sitzung starten" : "Sitzung läuft",
     graph: "Letzte Aktivitäten",
     xp: "XP Dashboard",
     boosts: "XP-Boosts",
@@ -206,26 +205,10 @@ export default function Home() {
 
   const renderDialogContent = () => {
     switch (activeDialog) {
-      case "session":
-        return !session ? (
-          <SessionLogger form={form} onSubmit={(values) => {
-            handleStartSession(values);
-            setActiveDialog(null);
-          }} />
-        ) : (
-          <ProgressTracker
-            session={session}
-            currentTime={currentTime}
-            onEndSession={() => {
-              handleEndSession();
-              setActiveDialog(null);
-            }}
-          />
-        );
       case "graph":
         return <SessionHistoryGraph history={sessionHistory} />;
       case "xp":
-        return <XpDashboard totalXp={totalXp} totalCredits={totalCredits} />;
+        return <XpDashboard totalXp={totalXp} totalCredits={totalCredits} setActiveDialog={setActiveDialog} />;
       case "boosts":
         return (
           <Card>
@@ -275,8 +258,7 @@ export default function Home() {
         <div className="w-full max-w-6xl">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr]">
             <div
-              className="lg:col-span-2 cursor-pointer transition-transform hover:scale-[1.02]"
-              onClick={() => setActiveDialog("session")}
+              className="lg:col-span-2"
             >
               {!session ? (
                 <SessionLogger form={form} onSubmit={handleStartSession} />
@@ -300,7 +282,7 @@ export default function Home() {
               className="lg:col-start-3 lg:row-start-1 cursor-pointer transition-transform hover:scale-[1.02]"
               onClick={() => setActiveDialog("xp")}
             >
-              <XpDashboard totalXp={totalXp} totalCredits={totalCredits} />
+              <XpDashboard totalXp={totalXp} totalCredits={totalCredits} setActiveDialog={setActiveDialog} />
             </div>
             
             <div 
