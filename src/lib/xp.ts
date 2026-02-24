@@ -1,4 +1,5 @@
 export const XP_PER_HOUR = 100;
+export const CREDITS_PER_XP = 0.1; // 1 credit per 10 XP
 export const OVERTIME_MULTIPLIER = 1.5;
 export const WEEKEND_MULTIPLIER = 2;
 export const LEVEL_BASE_XP = 500;
@@ -31,17 +32,17 @@ export function getRank(level: number) {
 }
 
 /**
- * Calculates the XP earned for a given work session.
+ * Calculates the XP and Credits earned for a given work session.
  */
 export function calculateXpForSession(
   startTime: Date,
   plannedEndTime: Date,
   actualEndTime: Date,
   breakDurationMs: number
-): { xpEarned: number; workedHours: number; isWeekend: boolean; overtimeHours: number } {
+): { xpEarned: number; creditsEarned: number; workedHours: number; isWeekend: boolean; overtimeHours: number } {
   // Ensure actualEndTime is not before startTime
   if (actualEndTime < startTime) {
-    return { xpEarned: 0, workedHours: 0, isWeekend: false, overtimeHours: 0 };
+    return { xpEarned: 0, creditsEarned: 0, workedHours: 0, isWeekend: false, overtimeHours: 0 };
   }
 
   const grossWorkMs = actualEndTime.getTime() - startTime.getTime();
@@ -65,9 +66,11 @@ export function calculateXpForSession(
   const day = startTime.getDay();
   const isWeekend = day === 0 || day === 6; // Sunday or Saturday
   const finalXP = isWeekend ? baseXP * WEEKEND_MULTIPLIER : baseXP;
+  const creditsEarned = finalXP * CREDITS_PER_XP;
 
   return { 
     xpEarned: finalXP,
+    creditsEarned,
     workedHours,
     isWeekend,
     overtimeHours

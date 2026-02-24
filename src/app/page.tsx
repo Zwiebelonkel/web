@@ -14,6 +14,7 @@ import { calculateXpForSession, calculateLevelDetails } from "@/lib/xp";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { PartyPopper } from "lucide-react";
+import RewardsShop from "@/components/hourcraft/rewards-shop";
 
 export type SessionData = {
   startTime: Date;
@@ -23,6 +24,7 @@ export type SessionData = {
 
 export default function Home() {
   const [totalXp, setTotalXp] = useState(0);
+  const [totalCredits, setTotalCredits] = useState(0);
   const [level, setLevel] = useState(0);
   const [showConfetti, setShowConfetti] = useState(false);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
@@ -50,6 +52,10 @@ export default function Home() {
       const { level: initialLevel } = calculateLevelDetails(xp);
       setLevel(initialLevel);
     }
+    const storedCredits = localStorage.getItem("hourCraftTotalCredits");
+    if (storedCredits) {
+      setTotalCredits(Number(storedCredits));
+    }
   }, []);
 
   useEffect(() => {
@@ -73,8 +79,9 @@ export default function Home() {
   useEffect(() => {
     if (isClient) {
       localStorage.setItem("hourCraftTotalXp", String(totalXp));
+      localStorage.setItem("hourCraftTotalCredits", String(totalCredits));
     }
-  }, [totalXp, isClient]);
+  }, [totalXp, totalCredits, isClient]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -121,7 +128,7 @@ export default function Home() {
     if (!session) return;
 
     const actualEndTime = new Date();
-    const { xpEarned } = calculateXpForSession(
+    const { xpEarned, creditsEarned } = calculateXpForSession(
       session.startTime,
       session.plannedEndTime,
       actualEndTime,
@@ -129,6 +136,7 @@ export default function Home() {
     );
 
     const newTotalXp = totalXp + xpEarned;
+    const newTotalCredits = totalCredits + creditsEarned;
     const { level: newLevel } = calculateLevelDetails(newTotalXp);
 
     if (newLevel > level) {
@@ -138,15 +146,21 @@ export default function Home() {
     }
 
     setTotalXp(newTotalXp);
+    setTotalCredits(newTotalCredits);
     setSession(null);
     form.reset();
     
     toast({
         title: newLevel > level ? `Level Up! You are now Level ${newLevel}!` : "Session Complete!",
-        description: `You earned ${Math.round(xpEarned)} XP. Great work!`,
+        description: `You earned ${Math.round(xpEarned)} XP and ${Math.floor(creditsEarned)} Credits. Great work!`,
     });
 
-  }, [session, toast, form, totalXp, level]);
+  }, [session, toast, form, totalXp, level, totalCredits]);
+
+  const handleSpendCredits = useCallback((amount: number) => {
+    setTotalCredits(prev => Math.max(0, prev - amount));
+  }, []);
+
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
@@ -176,7 +190,7 @@ export default function Home() {
               )}
             </div>
             <div className="flex flex-col gap-8">
-              <XpDashboard totalXp={totalXp} />
+              <XpDashboard totalXp={totalXp} totalCredits={totalCredits} />
               <Card>
                 <CardContent className="p-6">
                     <div className="flex items-center gap-4">
@@ -192,6 +206,7 @@ export default function Home() {
                     </div>
                 </CardContent>
               </Card>
+              <RewardsShop totalCredits={totalCredits} onSpendCredits={handleSpendCredits} />
             </div>
           </div>
         </div>
