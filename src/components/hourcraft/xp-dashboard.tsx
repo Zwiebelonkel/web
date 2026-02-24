@@ -7,9 +7,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
-import { calculateLevelDetails, getRank } from "@/lib/xp";
+import { calculateLevelDetails, getRank, RANKS } from "@/lib/xp";
 import { Trophy, Coins } from "lucide-react";
 
 type XpDashboardProps = {
@@ -35,7 +43,29 @@ export default function XpDashboard({ totalXp, totalCredits }: XpDashboardProps)
       <CardContent className="flex flex-col gap-4">
         <div className="text-center">
           <p className="text-sm text-muted-foreground">Current Rank</p>
-          <p className="text-3xl font-bold text-accent">{rank.name}</p>
+          <Dialog>
+            <DialogTrigger asChild>
+                <p className="text-3xl font-bold text-accent cursor-pointer hover:underline" title="Click to see all ranks">
+                    {rank.name}
+                </p>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Rangliste</DialogTitle>
+                    <DialogDescription>
+                        Steige die Karriereleiter empor und werde zum Chef der Zeit!
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="mt-4 space-y-2">
+                    {RANKS.map((r, index) => (
+                        <div key={index} className={`flex items-center justify-between rounded-lg p-3 ${rank.name === r.name ? 'bg-accent/20' : ''}`}>
+                            <span className="font-semibold">{r.name}</span>
+                            <span className="text-sm text-muted-foreground">Ab Level {r.level}</span>
+                        </div>
+                    ))}
+                </div>
+            </DialogContent>
+          </Dialog>
           <p className="mt-1 text-sm text-muted-foreground">Level {level}</p>
         </div>
 
