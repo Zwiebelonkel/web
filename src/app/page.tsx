@@ -43,6 +43,13 @@ export default function Home() {
   const [sessionHistory, setSessionHistory] = useState<CompletedSession[]>([]);
   const { toast } = useToast();
 
+  const cardIds = ["session", "graph", "xp", "boosts", "rewards"];
+  const [stackOrder, setStackOrder] = useState(cardIds);
+
+  const bringToFront = (id: string) => {
+    setStackOrder([...stackOrder.filter(i => i !== id), id]);
+  };
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -145,6 +152,7 @@ export default function Home() {
         title: "Session Started!",
         description: "Time to get productive. You got this!",
     });
+    bringToFront('session');
   }, [toast]);
 
   const handleEndSession = useCallback(() => {
@@ -194,6 +202,19 @@ export default function Home() {
   }, []);
 
 
+  const getCardStyle = (id: string) => {
+    const isFocused = stackOrder.at(-1) === id;
+    return {
+      transform: isFocused ? 'scale(1.03)' : 'scale(1)',
+      zIndex: stackOrder.indexOf(id),
+    };
+  };
+
+  const getCardClassName = (id: string) => {
+    const isFocused = stackOrder.at(-1) === id;
+    return `relative transition-all duration-300 ${isFocused ? 'shadow-glow-accent rounded-lg' : ''}`;
+  };
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
       {isClient && showConfetti && (
@@ -216,8 +237,12 @@ export default function Home() {
       <Header />
       <main className="flex flex-1 flex-col items-center p-4 sm:p-6 md:p-8">
         <div className="w-full max-w-6xl">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <div className="lg:col-span-2 flex flex-col gap-8">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr]">
+            <div
+              className={`${getCardClassName('session')} lg:col-span-2`}
+              style={getCardStyle('session')}
+              onClick={() => bringToFront('session')}
+            >
               {!session ? (
                 <SessionLogger form={form} onSubmit={handleStartSession} />
               ) : (
@@ -227,10 +252,29 @@ export default function Home() {
                   onEndSession={handleEndSession}
                 />
               )}
+            </div>
+            
+            <div 
+              className={`${getCardClassName('graph')} lg:col-span-2 lg:row-start-2`}
+              style={getCardStyle('graph')}
+              onClick={() => bringToFront('graph')}
+            >
               <SessionHistoryGraph history={sessionHistory} />
             </div>
-            <div className="flex flex-col gap-8">
+
+            <div 
+              className={`${getCardClassName('xp')} lg:col-start-3 lg:row-start-1`}
+              style={getCardStyle('xp')}
+              onClick={() => bringToFront('xp')}
+            >
               <XpDashboard totalXp={totalXp} totalCredits={totalCredits} />
+            </div>
+            
+            <div 
+              className={`${getCardClassName('boosts')} lg:col-start-3 lg:row-start-2`}
+              style={getCardStyle('boosts')}
+              onClick={() => bringToFront('boosts')}
+            >
               <Card>
                 <CardContent className="p-6">
                     <div className="flex items-center gap-4">
@@ -246,6 +290,13 @@ export default function Home() {
                     </div>
                 </CardContent>
               </Card>
+            </div>
+            
+            <div 
+              className={`${getCardClassName('rewards')} lg:col-start-3 lg:row-start-3`}
+              style={getCardStyle('rewards')}
+              onClick={() => bringToFront('rewards')}
+            >
               <RewardsShop totalCredits={totalCredits} onSpendCredits={handleSpendCredits} />
             </div>
           </div>
