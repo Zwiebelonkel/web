@@ -4,12 +4,13 @@ import { useState, useEffect, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import Confetti from "react-confetti";
 
 import Header from "@/components/hourcraft/header";
 import XpDashboard from "@/components/hourcraft/xp-dashboard";
 import SessionLogger, { formSchema } from "@/components/hourcraft/session-logger";
 import ProgressTracker from "@/components/hourcraft/progress-tracker";
-import { calculateXpForSession } from "@/lib/xp";
+import { calculateXpForSession, calculateLevelDetails } from "@/lib/xp";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent } from "@/components/ui/card";
 import { PartyPopper } from "lucide-react";
@@ -22,6 +23,9 @@ export type SessionData = {
 
 export default function Home() {
   const [totalXp, setTotalXp] = useState(0);
+  const [level, setLevel] = useState(0);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
   const [session, setSession] = useState<SessionData | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isClient, setIsClient] = useState(false);
@@ -41,9 +45,30 @@ export default function Home() {
     setIsClient(true);
     const storedXp = localStorage.getItem("hourCraftTotalXp");
     if (storedXp) {
-      setTotalXp(Number(storedXp));
+      const xp = Number(storedXp);
+      setTotalXp(xp);
+      const { level: initialLevel } = calculateLevelDetails(xp);
+      setLevel(initialLevel);
     }
   }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setWindowSize({
+        width: window.innerWidth,
+        height: window.innerHeight,
+      });
+    };
+    if (isClient) {
+      window.addEventListener("resize", handleResize);
+      handleResize();
+    }
+    return () => {
+      if (isClient) {
+        window.removeEventListener("resize", handleResize);
+      }
+    };
+  }, [isClient]);
 
   useEffect(() => {
     if (isClient) {
@@ -103,19 +128,38 @@ export default function Home() {
       session.breakDurationMs
     );
 
-    setTotalXp((prev) => prev + xpEarned);
+    const newTotalXp = totalXp + xpEarned;
+    const { level: newLevel } = calculateLevelDetails(newTotalXp);
+
+    if (newLevel > level) {
+      setShowConfetti(true);
+      setTimeout(() => setShowConfetti(false), 8000); // Confetti for 8 seconds
+      setLevel(newLevel);
+    }
+
+    setTotalXp(newTotalXp);
     setSession(null);
     form.reset();
     
     toast({
-        title: "Session Complete!",
+        title: newLevel > level ? `Level Up! You are now Level ${newLevel}!` : "Session Complete!",
         description: `You earned ${Math.round(xpEarned)} XP. Great work!`,
     });
 
-  }, [session, toast, form]);
+  }, [session, toast, form, totalXp, level]);
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-background">
+      {isClient && showConfetti && (
+        <Confetti
+          width={windowSize.width}
+          height={windowSize.height}
+          recycle={false}
+          numberOfPieces={600}
+          gravity={0.1}
+          style={{ zIndex: 1000 }}
+        />
+      )}
       <Header />
       <main className="flex flex-1 flex-col items-center p-4 sm:p-6 md:p-8">
         <div className="w-full max-w-6xl">
