@@ -256,7 +256,7 @@ export default function Home() {
       <Header />
       <main className="flex flex-1 flex-col items-center p-4 sm:p-6 md:p-8">
         <div className="w-full max-w-6xl">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3 lg:grid-rows-[auto_auto_1fr]">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div
               className="lg:col-span-2"
             >
@@ -272,7 +272,7 @@ export default function Home() {
             </div>
             
             <div 
-              className="lg:col-span-2 lg:row-start-2 cursor-pointer transition-transform hover:scale-[1.02]"
+              className="lg:col-span-2 lg:row-start-2 lg:row-span-2 cursor-pointer transition-transform hover:scale-[1.02]"
               onClick={() => setActiveDialog("graph")}
             >
               <SessionHistoryGraph history={sessionHistory} />
