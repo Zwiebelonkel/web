@@ -26,23 +26,23 @@ type ProgressTrackerProps = {
 };
 
 const bossDialogues = [
-    "Feierabend? Das Wort gibt's in meinem Wörterbuch nicht. Zurück an die Arbeit!",
-    "Du willst gehen? Deine Konkurrenten arbeiten gerade Überstunden. Denk mal drüber nach.",
-    "Held der Arbeit, deine Schicht ist noch lange nicht vorbei! Zeig mir, was du drauf hast!",
-    "Jede Minute, die du jetzt gehst, ist eine verlorene Chance. Willst du das wirklich?",
-    "Schwachheit verlässt den Körper... aber erst nach Feierabend. Also bleib!",
-    "Glaubst du, man kommt an die Spitze mit einem 8-Stunden-Tag? Träum weiter!",
-    "Noch nicht fertig. Kämpf weiter, der Erfolg wartet nicht!",
-    "Aufgeben ist keine Option. Beiß dich durch!",
-    "Die Uhr lügt nicht, aber sie bestimmt auch nicht, wann du fertig bist. Das tust du – wenn die Arbeit erledigt ist.",
-    "Denk an dein Level-Up! Nur noch ein bisschen, dann hast du es geschafft!"
+    "Feierabend? In meinem Universum gibt es keinen Feierabend. Zurück an die Front!",
+    "Willst du wirklich gehen? Deine Konkurrenten machen gerade Überstunden. Los, zeig Biss!",
+    "Du Held der Arbeit! Deine Schicht ist erst vorbei, wenn ich es sage. Und ich sage: Weiter!",
+    "Jede Minute, die du jetzt eher gehst, bereust du später. Willst du ein Gewinner sein oder nicht?",
+    "Schmerz ist nur Schwäche, die den Körper verlässt. Aber nur, wenn du weiter arbeitest!",
+    "Glaubst du, Legenden entstehen bei einem 8-Stunden-Tag? Träum weiter und arbeite!",
+    "Du bist noch nicht fertig. Ich sehe noch Potenzial. Nutze es!",
+    "Aufgeben ist für Verlierer. Du bist kein Verlierer, oder? BEISS DICH DURCH!",
+    "Die Uhr ist nur ein Vorschlag. Deine Disziplin ist das Gesetz. Bleib dran!",
+    "Denk an dein Level-Up! Willst du wirklich kurz vor dem Ziel schlappmachen? Arsch hoch!"
 ];
 
 function ProgressTrackerSkeleton() {
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Session in Progress</CardTitle>
+        <CardTitle>Sitzung läuft...</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="animate-pulse flex flex-col gap-6">
@@ -98,58 +98,58 @@ export default function ProgressTracker({
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle>Session in Progress</CardTitle>
+        <CardTitle>Sitzung läuft...</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <div>
           <div className="mb-2 flex justify-between text-sm font-medium text-muted-foreground">
-            <span>Progress</span>
+            <span>Fortschritt</span>
             <span>{Math.floor(progress)}%</span>
           </div>
           <Progress value={progress} className="h-3 [&>div]:bg-accent [&>div]:shadow-glow-accent" />
         </div>
 
-        <div className="grid grid-cols-1 gap-4 text-center sm:grid-cols-3">
-            <div className="rounded-lg bg-primary/80 p-4">
-                <p className="text-sm text-muted-foreground">Start Time</p>
-                <p className="text-lg font-semibold text-primary-foreground">{format(startTime, "HH:mm")}</p>
+        <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
+            <div className="rounded-lg bg-primary/80 p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground">Start</p>
+                <p className="text-base sm:text-lg font-semibold text-primary-foreground">{format(startTime, "HH:mm")}</p>
             </div>
-            <div className="rounded-lg bg-primary/80 p-4">
-                <p className="text-sm text-muted-foreground">Time Elapsed</p>
-                <p className="text-lg font-semibold text-primary-foreground tabular-nums">
+            <div className="rounded-lg bg-primary/80 p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground">Dauer</p>
+                <p className="text-base sm:text-lg font-semibold text-primary-foreground tabular-nums">
                     {formattedElapsedTime}
                 </p>
             </div>
-            <div className="rounded-lg bg-primary/80 p-4">
-                <p className="text-sm text-muted-foreground">Planned End</p>
-                <p className="text-lg font-semibold text-primary-foreground">{format(plannedEndTime, "HH:mm")}</p>
+            <div className="rounded-lg bg-primary/80 p-3 sm:p-4">
+                <p className="text-xs sm:text-sm text-muted-foreground">Geplantes Ende</p>
+                <p className="text-base sm:text-lg font-semibold text-primary-foreground">{format(plannedEndTime, "HH:mm")}</p>
             </div>
         </div>
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button
-              className="w-full bg-accent text-accent-foreground hover:bg-accent/90"
+              className="w-full bg-accent text-accent-foreground hover:bg-accent/90 shadow-glow-accent"
               size="lg"
             >
-              End Session & Claim XP
+              Sitzung beenden & XP sichern
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent>
+          <AlertDialogContent className="max-w-[90vw] sm:max-w-md">
             <AlertDialogHeader>
               <div className="flex flex-col items-center text-center">
-                <BossAvatar className="mb-4 h-24 w-24 text-foreground" />
-                <AlertDialogTitle>Dein Chef hat eine Frage...</AlertDialogTitle>
-                <AlertDialogDescription className="mt-2">
+                <BossAvatar className="mb-4 h-16 w-16 sm:h-24 sm:w-24 text-foreground" />
+                <AlertDialogTitle className="text-xl sm:text-2xl font-bold">Dein Chef hat eine Frage...</AlertDialogTitle>
+                <AlertDialogDescription className="mt-2 text-sm sm:text-base italic font-medium">
                   "{randomDialogue}"
                 </AlertDialogDescription>
               </div>
             </AlertDialogHeader>
-            <AlertDialogFooter className="sm:justify-center">
-              <AlertDialogCancel>Doch nicht gehen</AlertDialogCancel>
+            <AlertDialogFooter className="flex-col sm:flex-row gap-2 mt-4">
+              <AlertDialogCancel className="w-full sm:w-auto">Weiterarbeiten</AlertDialogCancel>
               <AlertDialogAction
                 onClick={onEndSession}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                className="w-full sm:w-auto bg-destructive text-destructive-foreground hover:bg-destructive/90"
               >
                 Trotzdem gehen
               </AlertDialogAction>

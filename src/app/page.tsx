@@ -145,8 +145,8 @@ export default function Home() {
     });
 
     toast({
-        title: "Session Started!",
-        description: "Time to get productive. You got this!",
+        title: "Sitzung gestartet!",
+        description: "Zeit, produktiv zu werden. Du schaffst das!",
     });
   }, [toast]);
 
@@ -186,8 +186,8 @@ export default function Home() {
     form.reset();
     
     toast({
-        title: newLevel > level ? `Level Up! You are now Level ${newLevel}!` : "Session Complete!",
-        description: `You earned ${Math.round(xpEarned)} XP and ${Math.floor(creditsEarned)} Credits. Great work!`,
+        title: newLevel > level ? `Level Up! Du bist jetzt Level ${newLevel}!` : "Sitzung beendet!",
+        description: `Du hast ${Math.round(xpEarned)} XP und ${Math.floor(creditsEarned)} Credits verdient. Gute Arbeit!`,
     });
 
   }, [session, toast, form, totalXp, level, totalCredits]);
@@ -211,10 +211,10 @@ export default function Home() {
         return <XpDashboard totalXp={totalXp} totalCredits={totalCredits} setActiveDialog={setActiveDialog} />;
       case "boosts":
         return (
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-none shadow-none bg-transparent">
+            <CardContent className="p-0 sm:p-6">
               <div className="flex items-center gap-4">
-                <div className="bg-accent/20 text-accent p-3 rounded-full">
+                <div className="bg-accent/20 text-accent p-3 rounded-full shrink-0">
                   <PartyPopper className="h-6 w-6" />
                 </div>
                 <div>
@@ -247,19 +247,17 @@ export default function Home() {
             style={{ zIndex: 1000 }}
           />
           <div className="pointer-events-none fixed inset-0 z-[1001] flex items-center justify-center">
-              <h1 className="animate-level-up text-8xl font-bold text-white drop-shadow-[0_5px_15px_hsl(var(--accent))]">
+              <h1 className="animate-level-up text-4xl sm:text-6xl md:text-8xl font-bold text-white drop-shadow-[0_5px_15px_hsl(var(--accent))] text-center px-4">
                   LEVEL UP!
               </h1>
           </div>
         </>
       )}
       <Header />
-      <main className="flex flex-1 flex-col items-center p-4 sm:p-6 md:p-8">
+      <main className="flex flex-1 flex-col items-center p-3 sm:p-6 md:p-8">
         <div className="w-full max-w-6xl">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <div
-              className="lg:col-span-2"
-            >
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 md:gap-8 lg:grid-cols-3">
+            <div className="lg:col-span-2">
               {!session ? (
                 <SessionLogger form={form} onSubmit={handleStartSession} />
               ) : (
@@ -272,33 +270,33 @@ export default function Home() {
             </div>
             
             <div 
-              className="lg:col-span-2 lg:row-start-2 lg:row-span-2 cursor-pointer transition-transform hover:scale-[1.02]"
+              className="lg:col-span-2 lg:row-start-2 lg:row-span-2 cursor-pointer transition-transform hover:scale-[1.01] active:scale-[0.99]"
               onClick={() => setActiveDialog("graph")}
             >
               <SessionHistoryGraph history={sessionHistory} />
             </div>
 
             <div 
-              className="lg:col-start-3 lg:row-start-1 cursor-pointer transition-transform hover:scale-[1.02]"
+              className="lg:col-start-3 lg:row-start-1 cursor-pointer transition-transform hover:scale-[1.01] active:scale-[0.99]"
               onClick={() => setActiveDialog("xp")}
             >
               <XpDashboard totalXp={totalXp} totalCredits={totalCredits} setActiveDialog={setActiveDialog} />
             </div>
             
             <div 
-              className="lg:col-start-3 lg:row-start-2 cursor-pointer transition-transform hover:scale-[1.02]"
+              className="lg:col-start-3 lg:row-start-2 cursor-pointer transition-transform hover:scale-[1.01] active:scale-[0.99]"
               onClick={() => setActiveDialog("boosts")}
             >
               <Card>
-                <CardContent className="p-6">
+                <CardContent className="p-4 sm:p-6">
                     <div className="flex items-center gap-4">
-                        <div className="bg-accent/20 text-accent p-3 rounded-full">
+                        <div className="bg-accent/20 text-accent p-3 rounded-full shrink-0">
                             <PartyPopper className="h-6 w-6" />
                         </div>
                         <div>
                             <h3 className="text-lg font-semibold">XP-Boosts</h3>
-                            <p className="text-sm text-muted-foreground">
-                                Verdiene Bonus-XP für Überstunden (1.5x) und Wochenendarbeit (2x)!
+                            <p className="text-sm text-muted-foreground line-clamp-2">
+                                Bonus-XP für Überstunden und Wochenende!
                             </p>
                         </div>
                     </div>
@@ -307,7 +305,7 @@ export default function Home() {
             </div>
             
             <div 
-              className="lg:col-start-3 lg:row-start-3 cursor-pointer transition-transform hover:scale-[1.02]"
+              className="lg:col-start-3 lg:row-start-3 cursor-pointer transition-transform hover:scale-[1.01] active:scale-[0.99]"
               onClick={() => setActiveDialog("rewards")}
             >
               <RewardsShop totalCredits={totalCredits} onSpendCredits={handleSpendCredits} />
@@ -317,7 +315,7 @@ export default function Home() {
       </main>
 
       <Dialog open={!!activeDialog} onOpenChange={(isOpen) => !isOpen && setActiveDialog(null)}>
-        <DialogContent className="max-w-[90vw] sm:max-w-2xl md:max-w-3xl">
+        <DialogContent className="max-w-[95vw] sm:max-w-2xl md:max-w-3xl overflow-y-auto max-h-[90vh]">
           {activeDialog && dialogTitles[activeDialog] && (
             <DialogTitle className="sr-only">{dialogTitles[activeDialog]}</DialogTitle>
           )}

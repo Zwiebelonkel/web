@@ -1,6 +1,6 @@
 "use client";
 
-import { Line, LineChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Line, LineChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer } from "recharts";
 import { format } from "date-fns";
 import {
   Card,
@@ -50,23 +50,23 @@ export default function SessionHistoryGraph({ history }: SessionHistoryGraphProp
 
   if (history.length === 0) {
       return (
-          <Card>
+          <Card className="h-full">
               <CardHeader>
                   <CardTitle>Sitzungsverlauf</CardTitle>
                   <CardDescription>Deine vergangenen Arbeitssitzungen werden hier angezeigt.</CardDescription>
               </CardHeader>
-              <CardContent className="flex h-60 items-center justify-center">
-                  <p className="text-muted-foreground">Noch keine Sitzungsdaten. Schließe eine Sitzung ab, um deinen Verlauf zu sehen!</p>
+              <CardContent className="flex h-40 sm:h-60 items-center justify-center">
+                  <p className="text-muted-foreground text-center px-4 text-sm">Noch keine Sitzungsdaten. Schließe eine Sitzung ab!</p>
               </CardContent>
           </Card>
       );
   }
   
   return (
-    <Card>
+    <Card className="h-full">
       <CardHeader>
         <CardTitle>Letzte Aktivitäten</CardTitle>
-        <CardDescription>XP und Arbeitsstunden aus den letzten 14 Einträgen</CardDescription>
+        <CardDescription>XP und Arbeitsstunden der letzten Tage</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={{
@@ -78,23 +78,24 @@ export default function SessionHistoryGraph({ history }: SessionHistoryGraphProp
                 label: "Stunden",
                 color: "hsl(var(--chart-4))",
             }
-        }} className="h-60 w-full">
-          <LineChart accessibilityLayer data={chartData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
-            <CartesianGrid vertical={false} />
+        }} className="h-48 sm:h-60 w-full">
+          <LineChart accessibilityLayer data={chartData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
+            <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.1} />
             <XAxis
               dataKey="date"
               tickLine={false}
               tickMargin={10}
               axisLine={false}
-              fontSize={12}
+              fontSize={10}
+              minTickGap={10}
             />
             <YAxis
                 yAxisId="xp"
                 tickLine={false}
                 axisLine={false}
                 tickMargin={10}
-                width={40}
-                fontSize={12}
+                width={35}
+                fontSize={10}
                 domain={[0, 'dataMax + 20']}
             />
             <YAxis
@@ -103,17 +104,17 @@ export default function SessionHistoryGraph({ history }: SessionHistoryGraphProp
                 tickLine={false}
                 axisLine={false}
                 tickMargin={10}
-                width={25}
-                fontSize={12}
+                width={20}
+                fontSize={10}
                 domain={[0, 'dataMax + 2']}
             />
             <ChartTooltip 
                 cursor={false}
                 content={<ChartTooltipContent indicator="dot" />} 
             />
-            <ChartLegend content={<ChartLegendContent />} />
-            <Line yAxisId="xp" type="monotone" dataKey="totalXp" stroke="var(--color-totalXp)" strokeWidth={2} />
-            <Line yAxisId="hours" type="monotone" dataKey="totalHours" stroke="var(--color-totalHours)" strokeWidth={2} />
+            <ChartLegend content={<ChartLegendContent />} className="text-[10px] sm:text-xs" />
+            <Line yAxisId="xp" type="monotone" dataKey="totalXp" stroke="var(--color-totalXp)" strokeWidth={3} dot={{ r: 3 }} activeDot={{ r: 5 }} />
+            <Line yAxisId="hours" type="monotone" dataKey="totalHours" stroke="var(--color-totalHours)" strokeWidth={3} dot={{ r: 3 }} activeDot={{ r: 5 }} />
           </LineChart>
         </ChartContainer>
       </CardContent>
